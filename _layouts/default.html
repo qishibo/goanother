@@ -48,5 +48,61 @@
     </main>
 
     {% include before-body-end.html %}
+
+    <!--fix appstore location issue-->
+    <script>
+    (function () {
+      var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+      var region = '';
+      var matched = false;
+
+      var singleLangMap = {
+        zh: 'cn',
+        en: 'us',
+        ja: 'jp',
+        ko: 'kr',
+        de: 'de',
+        fr: 'fr',
+        es: 'es',
+        it: 'it',
+        ru: 'ru',
+        pt: 'pt'
+      };
+
+      for (var i = 0; i < langs.length; i++) {
+        var l = (langs[i] || '').trim().toLowerCase();
+        if (!l) continue;
+
+        if (l.indexOf('zh-cn') === 0 || l.indexOf('zh-hans') === 0 || l.indexOf('zh-sg') === 0) {
+          region = 'cn'; matched = true; break;
+        }
+        if (l.indexOf('zh-hk') === 0 || l.indexOf('zh-mo') === 0) {
+          region = 'hk'; matched = true; break;
+        }
+        if (l.indexOf('zh-tw') === 0 || l.indexOf('zh-hant') === 0) {
+          region = 'tw'; matched = true; break;
+        }
+
+        var m = l.match(/^[a-z]{2}-([a-z]{2})$/);
+        if (m) {
+          region = m[1]; matched = true; break;
+        }
+
+        var base = l.split('-')[0];
+        if (singleLangMap[base]) {
+          region = singleLangMap[base]; matched = true; break;
+        }
+      }
+
+      if (!matched) {
+        region = window.location.pathname.indexOf('/cn') === 0 ? 'cn' : 'us';
+      }
+
+      var target = 'https://apps.apple.com/' + region + '/app/id1516451072?platform=mac';
+      document.querySelectorAll('a[href*="apps.apple.com/app/"]').forEach(function (a) {
+        a.href = target;
+      });
+    })();
+    </script>
   </body>
 </html>
